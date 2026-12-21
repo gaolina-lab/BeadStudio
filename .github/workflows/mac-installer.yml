@@ -1,0 +1,56 @@
+name: 赛博拼豆 · Mac 通用安装包
+on:
+  push:
+    branches: ['codex/mac-installer-0-1-10*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mac-installer-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    if: github.event.repository.private
+    runs-on: macos-26
+    timeout-minutes: 24
+    env:
+      BEAD_TEST_VISIBLE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: 安装 Qt 6.12.1 通用版
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fSL --retry 4 --retry-all-errors -o qtbase.7z 'https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.clang_64/6.12.1-0-202611180803qtbase-MacOS-MacOS_26-Clang-MacOS-MacOS_26-X86_64-ARM64.7z'
+          echo "e62976c77ce878b1aa04eac204a5e77eafe08cba7aae7fbf545f00b7df12978c  qtbase.7z" | shasum -a 256 -c -
+          extractor="$(command -v 7zz || command -v 7z)"
+          "$extractor" x -y -oqt qtbase.7z > unpack.log
+          printf '[Paths]\nPrefix=..\n' > qt/bin/qt.conf
+          echo "QT_PREFIX=$RUNNER_TEMP/qt" >> "$GITHUB_ENV"
+          lipo -archs qt/lib/QtCore.framework/Versions/A/QtCore
+          xcodebuild -version
+          cmake --version
+      - name: 编译并验证两种架构、应用和安装包
+        env:
+          MAKE_DMG: '0'
+        run: bash packaging/mac-package.sh "$RUNNER_TEMP/artifacts"
+      - name: 在临时 Mac 上安装和试运行
+        run: |
+          set -euo pipefail
+          target=/Applications/赛博拼豆.app
+          test ! -e "$target"
+          sudo /usr/sbin/installer -pkg "$RUNNER_TEMP/artifacts/赛博拼豆-Mac-一键安装.pkg" -target /
+          /usr/sbin/pkgutil --pkg-info org.beadstudio.local
+          codesign --verify --deep --strict --verbose=2 "$target"
+          lipo -archs "$target/Contents/MacOS/赛博拼豆"
+          "$target/Contents/MacOS/赛博拼豆" --native-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-universal
+          path: ${{ runner.temp }}/artifacts/*.pkg
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3

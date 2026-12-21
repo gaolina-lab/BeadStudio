@@ -1,0 +1,18 @@
+schema: spec-driven
+
+context: |
+  Language: zh-CN
+  All artifacts must be written in zh-CN.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  赛博拼豆是离线优先的 Windows 与 macOS 桌面创作游戏。首要目标是手工体验和作品安全。
+  美术基准为美术概念/03-微缩写实.png。C++20、Qt Widgets 和 SQLite 是当前工程决策。
+  区分用户已确认、工程默认和后续选项。禁止默认接入服务器、遥测或外部图片处理。
+
+rules:
+  proposal:
+    - 说明范围和明确不做的功能。
+  specs:
+    - 每条需求保留稳定编号和可观察的验收结果，覆盖成功、失败和恢复路径。
+  tasks:
+    - 每个任务标明产出和验证依据。没有双端证据时不可宣称发行通过。

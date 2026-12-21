@@ -1,0 +1,62 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "win-release",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/win-release"
+    },
+    {
+      "name": "win-preview",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/win-preview",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "mac-universal",
+      "generator": "Xcode",
+      "binaryDir": "${sourceDir}/build/mac-universal",
+      "cacheVariables": {
+        "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "14.4"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "win-release",
+      "configurePreset": "win-release",
+      "configuration": "Release"
+    },
+    {
+      "name": "win-preview",
+      "configurePreset": "win-preview",
+      "configuration": "Release"
+    },
+    {
+      "name": "mac-universal",
+      "configurePreset": "mac-universal",
+      "configuration": "Release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "win-release",
+      "configurePreset": "win-release",
+      "configuration": "Release"
+    },
+    {
+      "name": "win-preview",
+      "configurePreset": "win-preview",
+      "configuration": "Release"
+    },
+    {
+      "name": "mac-universal",
+      "configurePreset": "mac-universal",
+      "configuration": "Release"
+    }
+  ]
+}

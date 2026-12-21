@@ -1,0 +1,10 @@
+赛博拼豆 · Mac 版
+应用在本机处理图纸和作品。
+
+本程序以动态链接方式使用 Qt 6.12.1 的 Qt Base 模块与插件。
+Qt © The Qt Company Ltd. and other contributors.
+Qt 采用 GNU LGPL v3，许可文本见 LGPL-3.0.txt 和 GPL-3.0.txt。可将框架替换为兼容的修改版，保留为调试该修改所需的逆向工程权利。
+Qt 源码 https://download.qt.io/archive/qt/6.12/6.12.1/submodules/
+
+SQLite 3.55.0 采用公有领域授权。
+源码 https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip

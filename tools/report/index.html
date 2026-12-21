@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>图片转拼豆 · 赛博拼豆 0.1.5 实测</title>
+<style>
+:root{color-scheme:light;--ink:#392a20;--muted:#745e4c;--honey:#a84710;--tint:#fff0d7;--line:#e6d4ba;--green:#086555;--mint:#e2f4ea}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(155deg,#fef9ef,#faf5ec 60%,#edf5ed);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1340px,94%);margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,2.6vw,37px);line-height:1.4;letter-spacing:-.035em}h2{font-size:22px;line-height:1.35}h3{font-size:16px}
+a{color:var(--green);text-decoration:none;text-underline-offset:4px}a:hover{text-decoration:underline}
+button,select{font:inherit;font-size:14px;line-height:1.25;border:1px solid var(--line);padding:9px 14px;min-height:39px;cursor:pointer;border-radius:12px;color:inherit;background:linear-gradient(#fffefb,#fff8e9);box-shadow:0 2px 0 #7a472217}
+button:hover,select:hover{border-color:#cd8c52;background:#fff3db}button:active{translate:0 1px;box-shadow:none}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #db8544;outline-offset:3px}
+header,.row,.brand,.sources,footer,.tools,.caption,.label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row,header,footer,.caption{justify-content:space-between}
+header{font-size:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:16px;font-weight:700;line-height:1.4;gap:9px}.brand small{letter-spacing:.04em;border-left:1px solid var(--line);padding-left:12px;margin-left:4px;font-weight:500;color:var(--muted)}
+.brand svg{height:32px;width:32px;filter:drop-shadow(0 2px 1px #88522835)}
+.lead{padding:20px 0 17px}.lead p{color:var(--muted);margin-top:4px}.lead strong{color:var(--green)}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.pick{display:flex;align-items:center;gap:12px;width:100%;padding:8px 11px;border-radius:15px;text-align:left;min-width:0}
+.pick[aria-pressed=true]{border-color:#1a7966;background:var(--mint);color:var(--green);box-shadow:inset 0 0 0 1px #1a7966,0 2px 0 #13746320}
+.avatar{display:block;position:relative;width:52px;aspect-ratio:1;overflow:hidden;border-radius:10px;box-shadow:inset 0 1px 5px #80533222;background:#f1e6d2;flex:none}
+.avatar img{position:absolute;max-width:none}.names{min-width:0}.names b,.names small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.names b{font-size:15px}.names small{font-size:12px;color:var(--muted);margin-top:5px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,35%);gap:clamp(18px,2.1vw,31px);align-items:start}
+.viewer,aside{min-width:0}
+.choices{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+select{width:100%;min-width:0;font-weight:600;text-overflow:ellipsis;padding:10px;appearance:auto}
+#swap{border:0;font-size:23px;color:var(--honey);background:none;padding:0 7px;box-shadow:none}
+.frame{position:relative;isolation:isolate;overflow:hidden;background:#eee6d8;height:clamp(370px,54vh,570px);margin:13px 0 15px;border-radius:19px;border:1px solid #dbc7a9;box-shadow:0 3px 0 #e3d0ae73;touch-action:none;user-select:none;cursor:ew-resize}
+.frame:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 2px 8px #67421912}
+.layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#fffef9 8%,#f5ecde)}
+.art,.art img{position:absolute;display:block;overflow:hidden;max-width:none;pointer-events:none}
+.art img{width:100%;height:100%;inset:0}.art img.grid{image-rendering:pixelated}
+#curtain{clip-path:inset(0 50% 0 0)}
+#divider{position:absolute;inset:0 auto 0 50%;width:44px;transform:translateX(-50%);cursor:ew-resize;touch-action:none}
+#divider:before{content:"";position:absolute;inset:0 21px;background:#fff;box-shadow:0 0 0 1px #91400d55,0 1px 12px #411f0d77}
+#divider:after{content:"‹  ›";white-space:pre;position:absolute;top:64%;left:50%;transform:translate(-50%,-50%);display:grid;place-content:center;width:38px;height:38px;border:2px solid white;border-radius:50%;background:linear-gradient(#d8792f,#a94610);color:white;font:700 23px/1 "Segoe UI",sans-serif;box-shadow:0 3px 10px #4a23074d}
+#divider:focus-visible{outline:none}#divider:focus-visible:after{outline:3px solid #de8b4a;outline-offset:3px}
+.frame.magnified{cursor:grab}.frame.panning{cursor:grabbing}.frame.sliding{cursor:ew-resize}
+.tools{gap:7px}.square{width:39px;padding:4px;font-size:19px}.zoom{min-width:46px;text-align:center;font-weight:600}
+#face{color:white;border-color:#97511c;background:linear-gradient(#c56726,#ad4716);box-shadow:inset 0 1px 0 #fbb26f,0 2px 0 #823602}
+.help,.note,.sources,footer,.caption small{font-size:13px;color:var(--muted)}.help{margin-top:11px}
+aside{display:grid;gap:14px;background:#fffdf8;border-radius:20px;border:1px solid var(--line);padding:20px;box-shadow:0 3px 0 #dfc9a54d,0 6px 20px #80583609}
+.label{justify-content:space-between;gap:4px}
+#status{font-size:12px;color:var(--green);font-weight:600;padding:4px 10px;border-radius:14px;background:var(--mint)}
+.by{margin-top:6px;display:flex;gap:7px;flex-wrap:wrap;font-size:13px}
+#meta{font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.info{font-size:14px;line-height:1.65;padding:11px 13px;border-radius:12px;background:#fff1d9;color:#6b3918}
+.caption{align-items:end;margin-bottom:4px}.caption small{font-size:12px}
+table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:right;white-space:nowrap;font-size:13px}
+td,th{padding:7px 3px;border-bottom:1px solid #ede3d3}th{font-size:12px;line-height:1.5}
+th:first-child,td:first-child{width:21%;text-align:left;padding-left:0;font-weight:400;color:var(--muted)}td:last-child,th:last-child{padding-right:1px}
+tr>*:nth-child(3){background:#e9f5eb;color:#0d6150;font-weight:600;padding-right:5px}
+#mask{margin-top:8px;font-size:12px}.sources{gap:5px 15px}.screens{display:flex;gap:9px;flex-wrap:wrap;font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+.screens span{color:var(--muted)}.error{color:#ab2716}
+.summary{margin-top:30px;border-top:1px solid var(--line);padding:23px 0}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin:17px 0}
+.summary-grid b{font-size:19px;color:var(--green)}.summary-grid p{font-size:14px;line-height:1.7;margin-top:6px}
+footer{padding:14px 0 30px;border-top:1px solid var(--line)}
+@media(max-width:1040px){.work{grid-template-columns:minmax(0,1fr) 385px;gap:15px}.pick{gap:7px}.avatar{width:42px}.pick b{font-size:14px}aside{padding:14px}nav{gap:6px}.viewer .sources{display:none}select{font-size:13px}}
+@media(max-width:860px){.work{grid-template-columns:1fr}.frame{height:min(62vw,480px)}.names small{display:none}.pick{padding:7px 6px}.pick b{font-size:13px}.viewer .sources{display:flex}.summary-grid{gap:12px}.summary-grid b{font-size:17px}}
+@media(max-width:680px){.wrap{width:93%}.lead{padding:15px 0}.lead p{font-size:14px}.brand small{font-size:11px;padding-left:7px;margin:0}.brand{font-size:14px;gap:6px}.brand svg{width:27px}header{padding:10px 0;font-size:13px}.pick{flex-direction:column;padding:5px 2px 7px;gap:5px;border-radius:11px}.pick b{font-size:12px}.avatar{width:min(12vw,55px)}nav{gap:4px;margin-bottom:14px}.choices{gap:3px}select{padding:8px 4px;font-size:12px}#swap{padding:0 3px}.frame{height:clamp(295px,90vw,440px);margin:8px 0 12px}.tools{gap:4px;width:100%;justify-content:space-between}.tools button{padding:7px 9px}.tools .square{width:35px;padding:0}.zoom{min-width:36px}.help{margin-top:7px}.summary-grid{grid-template-columns:1fr;gap:14px}.summary{margin-top:19px}aside{padding:13px 11px}th{font-size:11px}td{font-size:12px}.viewer .sources{display:none}h2{font-size:20px}}
+@media(max-width:380px){.brand small{display:none}.tools button,.pick b{font-size:11px}td,th{font-size:10px;padding-inline:1px}.caption small{font-size:10px}}
+.group-pick{background:#f3e4cf;border:1px solid var(--line);padding:3px;border-radius:14px}
+.group-pick button{background:none;color:var(--muted);box-shadow:none;border:1px solid transparent;font-weight:600;font-size:13px;min-height:30px;padding:5px 13px;border-radius:10px}
+.group-pick button[aria-pressed=true]{color:var(--green);background:#f7fff9;border-color:#a8cdbb;box-shadow:0 1px 3px #785d3333}
+@media(max-width:680px){header:has(.group-pick:not([hidden])) .row{width:100%}.group-pick button{font-size:12px;padding:5px 9px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><g fill="none" stroke-width="5"><circle cx="10" cy="10" r="6" stroke="#db8040"/><circle cx="25" cy="10" r="6" stroke="#559580"/><circle cx="10" cy="25" r="6" stroke="#efb858"/><circle cx="25" cy="25" r="6" stroke="#cd5d31"/></g></svg>赛博拼豆 <small>0.1.5　图纸实测</small></div><div class="row"><div class="group-pick" id="groups" hidden><button id="mainSet" aria-pressed="true">人物插画 · 5</button><button id="extraSet" aria-pressed="false">新增样本 · 4</button></div><a id="dataLink" href="comparison.csv" download>本组 CSV ↓</a></div></header>
+<section class="lead"><h1>图片转拼豆，细节留下了多少？</h1><p id="lead"></p></section>
+<nav id="examples" aria-label="选择原始插画"></nav>
+<section class="work">
+<div class="viewer"><div class="choices">
+<select id="first" aria-label="左侧图像"></select><button type="button" id="swap" aria-label="交换左右两图" title="交换左右两图">⇄</button><select id="second" aria-label="右侧图像"></select></div>
+<div class="frame" id="frame" aria-label="两张图的对照区" role="group">
+ <div class="layer"><div class="art"><img id="rightImg" alt="" draggable="false"></div></div>
+ <div class="layer" id="curtain"><div class="art"><img id="leftImg" alt="" draggable="false"></div></div>
+ <div id="divider" tabindex="0" role="slider" aria-label="左侧图像显示比例" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+</div>
+<div class="row"><div class="tools"><button id="face">看脸部</button><button id="less" class="square" aria-label="缩小">−</button><output id="scale" class="zoom" aria-label="放大倍数">1×</output><button id="more" class="square" aria-label="放大">＋</button><button id="reset">回到全图</button></div>
+<div class="sources"><a id="fullA">打开左图 ↗</a><a id="fullB">打开右图 ↗</a></div></div>
+<p class="help">拖动分隔线对照，或选中后按左右键。滚轮对准细节放大，拖动画面平移，双击回到全图。</p>
+<p id="error" class="error" role="alert" hidden>未找到对应图片。请保持报告和图片子目录的相对位置。</p>
+</div>
+<aside aria-label="当前样图观察与数据">
+ <div aria-live="polite"><div class="label"><h2 id="title"></h2><span id="status"></span></div>
+ <div class="by"><a id="origin"></a><a id="lic"></a></div><p class="note" id="meta"></p></div>
+ <div class="info" id="observation"></div>
+ <div><div class="caption"><h3>图纸数据</h3><small>长边格数 / 颜色上限</small></div>
+ <table aria-label="四种转换的实际数据"><thead><tr><th scope="col">指标</th><th scope="col">原图配色<br>64 / 16</th><th scope="col">自动<br>64 / 16</th><th scope="col">强制优化<br>64 / 16</th><th scope="col">自动<br>128 / 32</th></tr></thead><tbody id="metrics"></tbody></table>
+ <p class="note" id="mask"></p></div>
+ <div class="sources"><a id="original">原图</a><a id="bead">逐颗大图</a><a id="group">六栏对照</a><a id="credit">署名与许可</a></div>
+ <div class="screens"><span>实测窗口</span><a id="splitWin">左右对照</a><a id="beadWin">逐颗预览</a><a id="flatWin">平面图纸</a></div>
+</aside>
+</section>
+<section class="summary"><h2 id="scopeHeading">如何理解这些数字</h2>
+<div class="summary-grid">
+<article><b id="singleSum"></b><p id="singleText"></p></article>
+<article><b id="rgbSum"></b><p>RGB 均方根误差以每个有豆格在去背原图中的平均颜色为参考，本组每张图权重相同。深色描边可能使轮廓更醒目，也可能提高误差。这个数字无法衡量眼神和表情。</p></article>
+<article><b id="cost"></b><p>自动精细档同时增加格数和可用颜色。逐颗预览与精细档使用相同格表和配色，显示未熨烫的模拟效果。光影、豆孔和实体色差会影响观感。</p></article>
+</div>
+<p class="note">前三列使用相同格数与颜色上限。第一列关闭插画优化，沿用 0.1.4 原图配色算法。自动模式根据图片选择是否启用优化，强制优化始终开启。对照按原图比例对齐全幅格表，格数取整会造成轻微宽高差。生成耗时为单次计时，不含解码和材质绘制。</p>
+<p class="note"><span id="scope"></span>图纸与预览由赛博拼豆转换。各作品的原始链接、许可和改编说明见其署名页。图片及数据均存放在本地，访问作者和许可网站需要联网。</p>
+</section>
+<footer><span>赛博拼豆 0.1.5　·　离线对照报告</span><div class="sources"><a id="overview1" href="overview-01.png">总览 1 ↗</a><a id="overview2" href="overview-02.png">总览 2 ↗</a></div></footer>
+</main>
+<script type="application/json" id="measurements">[]</script>
+<script>
+const allSamples=JSON.parse(document.getElementById('measurements').textContent);
+const sets=[allSamples.filter(s=>!s.group),allSamples.filter(s=>s.group)];
+let samples=sets[0];
+const labels=['原始图片','原图配色 · 64 格 16 色','自动 · 64 格 16 色','强制优化 · 64 格 16 色','自动 · 128 格 32 色','逐颗预览 · 128 格 32 色'];
+const compact=['原始图片','原图配色 64/16','自动 64/16','强制优化 64/16','自动 128/32','逐颗 128/32'];
+const files=['','adaptive-64-16.png','auto-64-16.png','illustration-64-16.png','auto-128-32.png','beads-128-32.png'];
+const get=id=>document.getElementById(id);
+const frame=get('frame'),divider=get('divider'),first=get('first'),second=get('second');
+const clip=(n,min,max)=>Math.max(min,Math.min(n,max));
+let current=1,z=1,cx=.5,cy=.5,split=.5,drag=null;
+const media=matchMedia('(max-width:540px)');
+function modes(){
+ const a=first.value||'1',b=second.value||'2';
+ for(const menu of [first,second]){
+  menu.replaceChildren();
+  (media.matches?compact:labels).forEach((text,i)=>menu.add(new Option(text,i)));
+ }
+ first.value=a;second.value=b;
+}
+function createExamples(){
+ const list=get('examples');list.replaceChildren();list.style.gridTemplateColumns='repeat('+samples.length+',minmax(0,1fr))';
+ samples.forEach((item,i)=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='pick';button.setAttribute('aria-label',item.name+' · '+item.author);
+  const thumb=document.createElement('span');thumb.className='avatar';
+  const img=new Image();img.alt='';img.src=item.base+item.original;
+  const [x,y,m]=item.target;
+  const h=Math.max(1,item.h/item.w,m*.83),w=h*item.w/item.h;
+  img.style.width=w*100+'%';img.style.left=clip(.5-x*w,1-w,0)*100+'%';img.style.top=clip(.5-y*h,1-h,0)*100+'%';
+  thumb.append(img);
+  const name=document.createElement('span');name.className='names';
+  const title=document.createElement('b');title.textContent=item.name;
+  const author=document.createElement('small');author.textContent=item.author;
+  name.append(title,author);button.append(thumb,name);
+  button.addEventListener('click',()=>choose(i));
+  list.append(button);
+ });
+}
+function loadImages(){
+ const item=samples[current];get('error').hidden=true;
+ for(const [side,m,link] of [['leftImg',Number(first.value),'fullA'],['rightImg',Number(second.value),'fullB']]){
+  const img=get(side),file=item.base+(m?files[m]:item.original);
+  img.onerror=()=>{get('error').hidden=false};img.alt=item.name+' · '+labels[m];img.src=file;
+  img.className=m>=1&&m<=4?'grid':'';get(link).href=file;
+ }
+}
+function setLink(id,href,text){
+ const a=get(id);a.href=href;if(text)a.textContent=text;
+}
+function choose(i){
+ current=i;const s=samples[i],auto=s.rows[1];
+ [...get('examples').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(j===i)));
+ get('title').textContent=s.name;get('face').textContent=s.group?'看细节':'看脸部';
+ get('status').textContent='自动 64 · '+(auto.applied?'插画优化':'原图配色');
+ get('meta').textContent=s.title+'　'+s.w+' × '+s.h+' px';
+ get('observation').textContent=s.note;
+ get('mask').textContent=(s.rows.some(r=>r.mask)?'部分设置改变了去背景结果。':'四组保留的背景范围相同。')+auto.warning;
+ setLink('origin',s.url,s.author+' ↗');setLink('lic',s.terms,s.license+' ↗');
+ for(const [id,file] of Object.entries({original:s.original,bead:files[5],group:'comparison.png',credit:'credits.txt',splitWin:'window-split.png',beadWin:'window-beads.png',flatWin:'window-flat.png'}))setLink(id,s.base+file);
+ const body=get('metrics');body.replaceChildren();
+ const nf=n=>n.toLocaleString('zh-CN');
+ for(const [label,format] of [
+   ['启用优化',r=>r.applied?'是':'否'],['尺寸',r=>r.w+'×'+r.h],['用豆数',r=>nf(r.beads)],
+   ['实际色数',r=>r.colors],['孤立色格',r=>nf(r.single)],['RGB 误差',r=>r.rmse.toFixed(2)],['耗时 ms',r=>r.ms.toFixed(2)]]){
+    const tr=body.insertRow(),h=document.createElement('th');h.scope='row';h.textContent=label;tr.append(h);
+    for(const r of s.rows){const cell=tr.insertCell();cell.textContent=format(r);cell.title=label+'　'+format(r)}
+ }
+ loadImages();reset();
+}
+function summary(){
+ const sum=(i,k)=>samples.reduce((t,s)=>t+s.rows[i][k],0),n=samples.length;
+ const a=sum(0,'single'),b=sum(1,'single'),used=sum(1,'applied');
+ const fewer=samples.filter(s=>s.rows[1].single<s.rows[0].single).length;
+ const extra=Boolean(samples[0].group),base=extra?'新增样本/':'';
+ get('lead').textContent=(extra?'图标、插画和实拍照片':'人物插画')+'用相同的 64 格、16 色上限比较。';
+ get('scopeHeading').textContent=(extra?'新增样本':'人物插画')+' · 如何理解这组数据';
+ get('scope').textContent=extra?'本组含三张插画和一张实拍照片，来源为 Wikimedia Commons 与 Openclipart。样本量很小，结果无法代表所有素材。':'本组限于五张来自 Wikimedia Commons 的公开授权人物插画，无法代表所有照片。';
+ setLink('dataLink',base+'comparison.csv');setLink('overview1',base+'overview-01.png');setLink('overview2',base+'overview-02.png');
+ const strong=document.createElement('strong');
+ strong.textContent=n+' 张样图中，'+used+' 张自动启用插画优化，'+fewer+' 张的孤立色格减少。';
+ get('lead').append(strong);
+ get('singleSum').textContent='孤立色格　'+a+' → '+b;
+ get('singleText').textContent='本组合计，自动 64 格比原图配色'+(b<=a?'少 ':'多 ')+Math.abs(a-b)+' 格。若周围八格没有同色豆，就计为孤立色格。零散色块可能是杂色，也可能正是眼睛的高光。';
+ get('rgbSum').textContent='颜色误差　'+(sum(0,'rmse')/n).toFixed(2)+' → '+(sum(1,'rmse')/n).toFixed(2);
+ get('cost').textContent='精细档用豆量约为 '+(sum(3,'beads')/sum(1,'beads')).toFixed(1)+' 倍';
+ for(const a of document.querySelectorAll('a:not([download])')){a.target='_blank';a.rel='noopener noreferrer'}
+}
+function useSet(n){
+ if(!sets[n].length)return;
+ samples=sets[n];
+ get('mainSet').setAttribute('aria-pressed',String(n===0));
+ get('extraSet').setAttribute('aria-pressed',String(n===1));
+ get('examples').setAttribute('aria-label',n?'选择新增样本':'选择原始插画');
+ createExamples();summary();choose(n?0:1);
+}
+get('groups').hidden=!sets[1].length;
+get('mainSet').onclick=()=>useSet(0);
+get('extraSet').onclick=()=>useSet(1);
+function geometry(){
+ const s=samples[current],W=frame.clientWidth,H=frame.clientHeight;
+ const fit=Math.min((W-22)/s.w,(H-22)/s.h);
+ return {W,H,w:s.w*fit*z,h:s.h*fit*z};
+}
+function moveSplit(value){
+ split=clip(value,0,1);const pct=100*split+'%';
+ get('curtain').style.clipPath='inset(0 '+(100-100*split)+'% 0 0)';
+ divider.style.left=pct;divider.setAttribute('aria-valuenow',Math.round(split*100));
+}
+function draw(){
+ const {W,H,w,h}=geometry();
+ const x=w<=W?(W-w)/2:clip(W/2-cx*w,W-w,0);
+ const y=h<=H?(H-h)/2:clip(H/2-cy*h,H-h,0);
+ cx=(W/2-x)/w;cy=(H/2-y)/h;
+ for(const el of document.querySelectorAll('.art'))Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+ get('scale').textContent=Number(z.toFixed(2))+'×';
+ frame.classList.toggle('magnified',z>1);get('less').disabled=z<=1;get('more').disabled=z>=10;
+ moveSplit(split);
+}
+function reset(){z=1;cx=cy=.5;split=.5;draw()}
+function zoom(multiplier,x=0,y=0){
+ const {w,h}=geometry(),previous=z;z=clip(z*multiplier,1,10);
+ cx+=x/w*(1-previous/z);cy+=y/h*(1-previous/z);draw();
+}
+function pan(dx,dy){const {w,h}=geometry();cx+=dx/w;cy+=dy/h;draw()}
+get('face').onclick=()=>{[cx,cy,z]=samples[current].target;split=.5;draw()};
+get('reset').onclick=reset;
+get('more').onclick=()=>zoom(1.4);get('less').onclick=()=>zoom(1/1.4);
+get('swap').onclick=()=>{const old=first.value;first.value=second.value;second.value=old;loadImages()};
+let saved=['1','2'];
+for(const [i,choice,other] of [[0,first,second],[1,second,first]])choice.onchange=()=>{
+ if(choice.value===other.value)other.value=saved[i];
+ saved=[first.value,second.value];loadImages();
+};
+get('swap').addEventListener('click',()=>{saved=[first.value,second.value]});
+frame.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||!e.deltaY)return;e.preventDefault();
+ const r=frame.getBoundingClientRect(),n=e.deltaMode===1?32:e.deltaMode===2?250:1;
+ zoom(Math.exp(clip(-e.deltaY*n*.002,-.7,.7)),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
+},{passive:false});
+frame.addEventListener('pointerdown',e=>{
+ if(e.button!==0||drag)return;
+ const r=frame.getBoundingClientRect(),line=e.target===divider||z===1||Math.abs(e.clientX-r.left-r.width*split)<24;
+ drag={x:e.clientX,y:e.clientY,line,id:e.pointerId};frame.setPointerCapture(e.pointerId);
+ frame.classList.add(line?'sliding':'panning');if(line)moveSplit((e.clientX-r.left)/r.width);
+});
+frame.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ if(drag.line){const r=frame.getBoundingClientRect();moveSplit((e.clientX-r.left)/r.width)}
+ else pan(drag.x-e.clientX,drag.y-e.clientY);
+ drag.x=e.clientX;drag.y=e.clientY;
+});
+frame.addEventListener('lostpointercapture',()=>{drag=null;frame.classList.remove('sliding','panning')});
+frame.addEventListener('dblclick',reset);
+divider.addEventListener('keydown',e=>{
+ const step=e.shiftKey ? .1 : .025;
+ if(e.key==='ArrowLeft')moveSplit(split-step);
+ else if(e.key==='ArrowRight')moveSplit(split+step);
+ else if(e.key==='Home')moveSplit(0);
+ else if(e.key==='End')moveSplit(1);
+ else if(e.key==='Escape')reset();
+ else return;
+ e.preventDefault();
+});
+media.addEventListener('change',modes);
+modes();useSet(0);new ResizeObserver(draw).observe(frame);
+</script>
+</body>
+</html>
+
